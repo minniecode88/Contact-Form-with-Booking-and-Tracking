@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Form with Booking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #f9fafb;
+            color: #111827;
+        }
+        
+        .floating-form {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 380px;
+            max-width: 90vw;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            z-index: 9999;
+            transition: all 0.3s ease;
+        }
+        
+        .form-header {
+            background: #4f46e5;
+            color: white;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .form-header h3 {
+            margin: 0;
+            font-weight: 600;
+            font-size: 18px;
+        }
+        
+        .form-container {
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .form-step {
+            display: none;
+        }
+        
+        .form-step.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .form-toggle {
+            display: flex;
+            background: #e5e7eb;
+            border-radius: 8px;
+            padding: 4px;
+            margin-bottom: 20px;
+        }
+        
+        .toggle-option {
+            flex: 1;
+            text-align: center;
+            padding: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        
+        .toggle-option.active {
+            background: white;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            font-size: 14px;
+            color: #374151;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s ease;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        
+        textarea.form-control {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .btn {
+            display: inline-block;
+            font-weight: 500;
+            text-align: center;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            font-size: 14px;
+        }
+        
+        .btn-primary {
+            background: #4f46e5;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #4338ca;
+        }
+        
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #374151;
+        }
+        
+        .btn-secondary:hover {
+            background: #d1d5db;
+        }
+        
+        .form-footer {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        .calendar-container {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+        
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        
+        .calendar-cell {
+            text-align: center;
+            padding: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        
+        .calendar-cell:hover {
+            background: #f3f4f6;
+        }
+        
+        .calendar-cell.selected {
+            background: #4f46e5;
+            color: white;
+        }
+        
+        .consent-checkbox {
+            display: flex;
+            align-items: flex-start;
+            margin-top: 16px;
+            font-size: 13px;
+        }
+        
+        .consent-checkbox input {
+            margin-right: 8px;
+            margin-top: 2px;
+        }
+        
+        .attribution-badge {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 16px;
+            text-align: center;
+        }
+        
+        .minimized {
+            height: auto;
+        }
+        
+        .minimized .form-container {
+            display: none;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* A/B Testing Styles */
+        .ab-test-container {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid #e5e7eb;
+        }
+        
+        .ab-option {
+            padding: 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .ab-option:hover {
+            border-color: #4f46e5;
+            background: #f5f7ff;
+        }
+        
+        .ab-option.selected {
+            border-color: #4f46e5;
+            background: #f0f3ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-form" id="contactForm">
+        <div class="form-header" id="formHeader">
+            <h3>Get in Touch</h3>
+            <span id="minimizeBtn">−</span>
+        </div>
+        
+        <div class="form-container" id="formContainer">
+            <div class="form-toggle">
+                <div class="toggle-option active" data-target="message">Message</div>
+                <div class="toggle-option" data-target="schedule">Schedule</div>
+            </div>
+            
+            <!-- Message Form -->
+            <div class="form-step active" id="messageForm">
+                <div class="form-group">
+                    <label for="name">Name</label>
+                    <input type="text" id="name" class="form-control" placeholder="Your name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" class="form-control" placeholder="Your email">
+                </div>
+                
+                <div class="form-group">
+                    <label for="message">Message</label>
+                    <textarea id="message" class="form-control" placeholder="How can we help you?"></textarea>
+                </div>
+                
+                <div class="consent-checkbox">
+                    <input type="checkbox" id="trackingConsent">
+                    <label for="trackingConsent">I consent to tracking for a better experience</label>
+                </div>
+                
+                <div class="form-footer">
+                    <button class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                    <button class="btn btn-primary" id="sendMessageBtn">Send Message</button>
+                </div>
+            </div>
+            
+            <!-- Schedule Form -->
+            <div class="form-step" id="scheduleForm">
+                <div class="form-group">
+                    <label for="scheduleName">Name</label>
+                    <input type="text" id="scheduleName" class="form-control" placeholder="Your name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="scheduleEmail">Email</label>
+                    <input type="email" id="scheduleEmail" class="form-control" placeholder="Your email">
+                </div>
+                
+                <div class="calendar-container">
+                    <div class="calendar-header">
+                        <button class="btn btn-secondary" id="prevMonth">&lt;</button>
+                        <h4 id="currentMonth">June 2023</h4>
+                        <button class="btn btn-secondary" id="nextMonth">&gt;</button>
+                    </div>
+                    
+                    <div class="calendar-grid" id="calendarGrid">
+                        <!-- Calendar will be generated here -->
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="timeSlot">Time Slot</label>
+                    <select id="timeSlot" class="form-control">
+                        <option value="9:00 AM">9:00 AM</option>
+                        <option value="10:00 AM">10:00 AM</option>
+                        <option value="11:00 AM">11:00 AM</option>
+                        <option value="1:00 PM">1:00 PM</option>
+                        <option value="2:00 PM">2:00 PM</option>
+                        <option value="3:00 PM">3:00 PM</option>
+                        <option value="4:00 PM">4:00 PM</option>
+                    </select>
+                </div>
+                
+                <div class="consent-checkbox">
+                    <input type="checkbox" id="scheduleConsent">
+                    <label for="scheduleConsent">I consent to tracking for a better experience</label>
+                </div>
+                
+                <div class="form-footer">
+                    <button class="btn btn-secondary" id="backToMessage">Back</button>
+                    <button class="btn btn-primary" id="scheduleBtn">Schedule Meeting</button>
+                </div>
+            </div>
+            
+            <!-- A/B Testing Section -->
+            <div class="ab-test-container">
+                <p style="font-size: 13px; margin-bottom: 12px; color: #6b7280;">Which option do you prefer?</p>
+                <div class="ab-option" data-option="A">
+                    <strong>Option A:</strong> Free consultation with expert
+                </div>
+                <div class="ab-option" data-option="B">
+                    <strong>Option B:</strong> Get personalized recommendations
+                </div>
+            </div>
+            
+            <div class="attribution-badge" id="attributionData">
+                Attribution data will be collected with consent
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const contactForm = document.getElementById('contactForm');
+            const formHeader = document.getElementById('formHeader');
+            const formContainer = document.getElementById('formContainer');
+            const minimizeBtn = document.getElementById('minimizeBtn');
+            const toggleOptions = document.querySelectorAll('.toggle-option');
+            const formSteps = document.querySelectorAll('.form-step');
+            const cancelBtn = document.getElementById('cancelBtn');
+            const sendMessageBtn = document.getElementById('sendMessageBtn');
+            const backToMessage = document.getElementById('backToMessage');
+            const scheduleBtn = document.getElementById('scheduleBtn');
+            const prevMonthBtn = document.getElementById('prevMonth');
+            const nextMonthBtn = document.getElementById('nextMonth');
+            const currentMonthEl = document.getElementById('currentMonth');
+            const calendarGrid = document.getElementById('calendarGrid');
+            const attributionData = document.getElementById('attributionData');
+            const abOptions = document.querySelectorAll('.ab-option');
+            
+            // State variables
+            let currentDate = new Date();
+            let selectedDate = null;
+            let attributionInfo = {};
+            
+            // Initialize the form
+            initForm();
+            
+            // Form initialization
+            function initForm() {
+                // Set up event listeners
+                minimizeBtn.addEventListener('click', toggleMinimize);
+                toggleOptions.forEach(option => {
+                    option.addEventListener('click', handleToggle);
+                });
+                cancelBtn.addEventListener('click', closeForm);
+                sendMessageBtn.addEventListener('click', handleMessageSubmit);
+                backToMessage.addEventListener('click', () => switchForm('message'));
+                scheduleBtn.addEventListener('click', handleScheduleSubmit);
+                prevMonthBtn.addEventListener('click', () => changeMonth(-1));
+                nextMonthBtn.addEventListener('click', () => changeMonth(1));
+                
+                // Set up A/B testing options
+                abOptions.forEach(option => {
+                    option.addEventListener('click', handleAbTestSelection);
+                });
+                
+                // Generate initial calendar
+                generateCalendar(currentDate);
+                
+                // Collect attribution data
+                collectAttributionData();
+            }
+            
+            // Toggle form minimize/expand
+            function toggleMinimize() {
+                contactForm.classList.toggle('minimized');
+                minimizeBtn.textContent = contactForm.classList.contains('minimized') ? '+' : '−';
+            }
+            
+            // Handle form toggle between message and schedule
+            function handleToggle(e) {
+                const target = e.target.dataset.target;
+                toggleOptions.forEach(option => option.classList.remove('active'));
+                e.target.classList.add('active');
+                switchForm(target);
+            }
+            
+            // Switch between form steps
+            function switchForm(formType) {
+                formSteps.forEach(step => step.classList.remove('active'));
+                document.getElementById(`${formType}Form`).classList.add('active');
+            }
+            
+            // Close the form
+            function closeForm() {
+                contactForm.style.display = 'none';
+            }
+            
+            // Handle message form submission
+            function handleMessageSubmit() {
+                const name = document.getElementById('name').value;
+                const email = document.getElementById('email').value;
+                const message = document.getElementById('message').value;
+                const consent = document.getElementById('trackingConsent').checked;
+                
+                if (!name || !email || !message) {
+                    alert('Please fill in all fields');
+                    return;
+                }
+                
+                // In a real implementation, this would send data to a backend
+                console.log('Message submitted:', { name, email, message, consent, attributionInfo });
+                alert('Message sent successfully!');
+                closeForm();
+            }
+            
+            // Handle schedule form submission
+            function handleScheduleSubmit() {
+                const name = document.getElementById('scheduleName').value;
+                const email = document.getElementById('scheduleEmail').value;
+                const timeSlot = document.getElementById('timeSlot').value;
+                const consent = document.getElementById('scheduleConsent').checked;
+                
+                if (!name || !email || !selectedDate) {
+                    alert('Please fill in all fields and select a date');
+                    return;
+                }
+                
+                // In a real implementation, this would integrate with Google Calendar API
+                console.log('Meeting scheduled:', { 
+                    name, 
+                    email, 
+                    date: selectedDate, 
+                    timeSlot, 
+                    consent,
+                    attributionInfo 
+                });
+                alert('Meeting scheduled successfully!');
+                closeForm();
+            }
+            
+            // Change calendar month
+            function changeMonth(direction) {
+                currentDate.setMonth(currentDate.getMonth() + direction);
+                generateCalendar(currentDate);
+            }
+            
+            // Generate calendar view
+            function generateCalendar(date) {
+                const year = date.getFullYear();
+                const month = date.getMonth();
+                
+                currentMonthEl.textContent = new Date(year, month, 1).toLocaleDateString('en-US', { 
+                    month: 'long', 
+                    year: 'numeric' 
+                });
+                
+                // Clear previous calendar
+                calendarGrid.innerHTML = '';
+                
+                // Add day headers
+                const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+                days.forEach(day => {
+                    const dayHeader = document.createElement('div');
+                    dayHeader.textContent = day;
+                    dayHeader.style.fontWeight = 'bold';
+                    dayHeader.style.textAlign = 'center';
+                    calendarGrid.appendChild(dayHeader);
+                });
+                
+                // Get first day of month and total days
+                const firstDay = new Date(year, month, 1).getDay();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+                
+                // Add empty cells for days before the first day of the month
+                for (let i = 0; i < firstDay; i++) {
+                    const emptyCell = document.createElement('div');
+                    emptyCell.classList.add('calendar-cell');
+                    emptyCell.style.visibility = 'hidden';
+                    calendarGrid.appendChild(emptyCell);
+                }
+                
+                // Add cells for each day of the month
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const cell = document.createElement('div');
+                    cell.classList.add('calendar-cell');
+                    cell.textContent = day;
+                    
+                    const cellDate = new Date(year, month, day);
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    
+                    // Style today's date differently
+                    if (cellDate.getTime() === today.getTime()) {
+                        cell.style.fontWeight = 'bold';
+                        cell.style.color = '#4f46e5';
+                    }
+                    
+                    // Disable past dates
+                    if (cellDate < today) {
+                        cell.style.color = '#d1d5db';
+                        cell.style.cursor = 'not-allowed';
+                    } else {
+                        cell.addEventListener('click', () => selectDate(cell, cellDate));
+                    }
+                    
+                    calendarGrid.appendChild(cell);
+                }
+            }
+            
+            // Handle date selection
+            function selectDate(cell, date) {
+                // Remove selected class from all cells
+                document.querySelectorAll('.calendar-cell').forEach(c => {
+                    c.classList.remove('selected');
+                });
+                
+                // Add selected class to clicked cell
+                cell.classList.add('selected');
+                selectedDate = date;
+            }
+            
+            // Handle A/B test selection
+            function handleAbTestSelection(e) {
+                const option = e.currentTarget.dataset.option;
+                
+                // Remove selected class from all options
+                abOptions.forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                
+                // Add selected class to clicked option
+                e.currentTarget.classList.add('selected');
+                
+                // In a real implementation, this would track the A/B test selection
+                console.log('A/B test option selected:', option);
+            }
+            
+            // Collect attribution data
+            function collectAttributionData() {
+                // Check if Do Not Track is enabled
+                if (navigator.doNotTrack === '1') {
+                    attributionData.textContent = 'Tracking disabled (Do Not Track)';
+                    return;
+                }
+                
+                // Get URL parameters
+                const urlParams = new URLSearchParams(window.location.search);
+                
+                // UTM parameters
+                const utmSource = urlParams.get('utm_source');
+                const utmMedium = urlParams.get('utm_medium');
+                const utmCampaign = urlParams.get('utm_campaign');
+                const utmTerm = urlParams.get('utm_term');
+                const utmContent = urlParams.get('utm_content');
+                
+                // Click IDs
+                const gclid = urlParams.get('gclid');
+                const fbclid = urlParams.get('fbclid');
+                const msclkid = urlParams.get('msclkid');
+                
+                // Referrer
+                const referrer = document.referrer;
+                
+                // Landing page
+                const landingPage = window.location.href;
+                
+                // Build attribution object based on priority: UTM > Click IDs > Referrer > Direct
+                if (utmSource) {
+                    attributionInfo = {
+                        source: 'utm',
+                        data: {
+                            utm_source: utmSource,
+                            utm_medium: utmMedium,
+                            utm_campaign: utmCampaign,
+                            utm_term: utmTerm,
+                            utm_content: utmContent
+                        }
+                    };
+                } else if (gclid || fbclid || msclkid) {
+                    attributionInfo = {
+                        source: 'click_id',
+                        data: {
+                            gclid: gclid,
+                            fbclid: fbclid,
+                            msclkid: msclkid
+                        }
+                    };
+                } else if (referrer) {
+                    attributionInfo = {
+                        source: 'referrer',
+                        data: {
+                            referrer: referrer
+                        }
+                    };
+                } else {
+                    attributionInfo = {
+                        source: 'direct',
+                        data: {}
+                    };
+                }
+                
+                // Add landing page to attribution info
+                attributionInfo.landingPage = landingPage;
+                
+                // Update attribution badge
+                attributionData.textContent = `Attribution: ${attributionInfo.source}`;
+                
+                console.log('Attribution data collected:', attributionInfo);
+            }
+        });
+    </script>
+</body>
+</html>
